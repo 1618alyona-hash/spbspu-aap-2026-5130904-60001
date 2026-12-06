@@ -2,48 +2,56 @@
 #include <iostream>
 
 namespace alekseenko {
+  const int inputError = 1;
+  const int calcError = 2;
+  const std::size_t singleLen = 1;
+  const std::size_t minLocalMinCount = 2;
+
   struct Stats {
-    size_t count = 0;
+    std::size_t count = 0;
     int prev = 0;
     int prevPrev = 0;
-    size_t len = 0;
-    size_t maxLen = 0;
-    size_t locMin = 0;
+    std::size_t runLen = 0;
+    std::size_t maxLen = 0;
+    std::size_t locMin = 0;
   };
 
-  void update(Stats & s, int num) {
-    if (s.count > 0 && num >= s.prev) {
-      ++s.len;
+  void updateStats(Stats & stats, int number)
+  {
+    if ((stats.count > 0) && (number >= stats.prev)) {
+      ++stats.runLen;
     } else {
-      s.len = 1;
+      stats.runLen = singleLen;
     }
-    if (s.len > s.maxLen) {
-      s.maxLen = s.len;
+    if (stats.runLen > stats.maxLen) {
+      stats.maxLen = stats.runLen;
     }
-    if (s.count >= 2 && s.prev < s.prevPrev && s.prev < num) {
-      ++s.locMin;
+    const bool hasTwoPrev = stats.count >= minLocalMinCount;
+    if (hasTwoPrev && (stats.prev < stats.prevPrev) && (stats.prev < number)) {
+      ++stats.locMin;
     }
-    s.prevPrev = s.prev;
-    s.prev = num;
-    ++s.count;
+    stats.prevPrev = stats.prev;
+    stats.prev = number;
+    ++stats.count;
   }
 }
 
-int main() {
-  alekseenko::Stats s;
-  int num = 0;
-  while (std::cin >> num && num != 0) {
-    alekseenko::update(s, num);
+int main()
+{
+  alekseenko::Stats stats;
+  int number = 0;
+  while ((std::cin >> number) && (number != 0)) {
+    alekseenko::updateStats(stats, number);
   }
   if (!std::cin) {
     std::cerr << "Error: invalid input\n";
-    return 1;
+    return alekseenko::inputError;
   }
-  std::cout << s.maxLen << "\n";
-  if (s.count == 0) {
+  std::cout << stats.maxLen << "\n";
+  if (stats.count == 0) {
     std::cerr << "Error: cannot calculate local minimums\n";
-    return 2;
+    return alekseenko::calcError;
   }
-  std::cout << s.locMin << "\n";
+  std::cout << stats.locMin << "\n";
   return 0;
 }
