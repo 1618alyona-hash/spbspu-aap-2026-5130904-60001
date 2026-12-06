@@ -2,35 +2,35 @@
 #include <iostream>
 
 namespace alekseenko {
-  const int inputError = 1;
-  const int calcError = 2;
-  const std::size_t singleLen = 1;
-  const std::size_t minLocalMinCount = 2;
+  const int input_error = 1;
+  const int calc_error = 2;
+  const std::size_t single_len = 1;
+  const std::size_t min_local_min_count = 2;
 
   struct Stats {
     std::size_t count = 0;
     int prev = 0;
-    int prevPrev = 0;
-    std::size_t runLen = 0;
-    std::size_t maxLen = 0;
-    std::size_t locMin = 0;
+    int prev_prev = 0;
+    std::size_t run_len = 0;
+    std::size_t max_len = 0;
+    std::size_t loc_min = 0;
   };
 
   void updateStats(Stats & stats, int number)
   {
     if ((stats.count > 0) && (number >= stats.prev)) {
-      ++stats.runLen;
+      ++stats.run_len;
     } else {
-      stats.runLen = singleLen;
+      stats.run_len = single_len;
     }
-    if (stats.runLen > stats.maxLen) {
-      stats.maxLen = stats.runLen;
+    if (stats.run_len > stats.max_len) {
+      stats.max_len = stats.run_len;
     }
-    const bool hasTwoPrev = stats.count >= minLocalMinCount;
-    if (hasTwoPrev && (stats.prev < stats.prevPrev) && (stats.prev < number)) {
-      ++stats.locMin;
+    const bool has_two_prev = stats.count >= min_local_min_count;
+    if (has_two_prev && (stats.prev < stats.prev_prev) && (stats.prev < number)) {
+      ++stats.loc_min;
     }
-    stats.prevPrev = stats.prev;
+    stats.prev_prev = stats.prev;
     stats.prev = number;
     ++stats.count;
   }
@@ -45,13 +45,13 @@ int main()
   }
   if (!std::cin) {
     std::cerr << "Error: invalid input\n";
-    return alekseenko::inputError;
+    return alekseenko::input_error;
   }
-  std::cout << stats.maxLen << "\n";
+  std::cout << stats.max_len << "\n";
   if (stats.count == 0) {
     std::cerr << "Error: cannot calculate local minimums\n";
-    return alekseenko::calcError;
+    return alekseenko::calc_error;
   }
-  std::cout << stats.locMin << "\n";
+  std::cout << stats.loc_min << "\n";
   return 0;
 }
