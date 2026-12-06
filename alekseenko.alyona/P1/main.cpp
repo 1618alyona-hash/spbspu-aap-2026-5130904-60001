@@ -1,44 +1,49 @@
+#include <cstddef>
 #include <iostream>
 
-int findMaxLength() {
+namespace alekseenko {
+  struct Stats {
+    size_t count = 0;
     int prev = 0;
-    int num = 0;
-    int len = 0;
-    int maxLen = 0;
-    bool first = true;
-    bool zero = false;
+    int prevPrev = 0;
+    size_t len = 0;
+    size_t maxLen = 0;
+    size_t locMin = 0;
+  };
 
-    while (std::cin >> num) {
-        if (num == 0) {
-            zero = true;
-            break;
-        }
-
-        if (first) {
-            len = 1;
-            first = false;
-        } else if (num >= prev) {
-            len++;
-        } else {
-            len = 1;
-        }
-
-        if (len > maxLen) {
-            maxLen = len;
-        }
-
-        prev = num;
+  void update(Stats & s, int num) {
+    if (s.count > 0 && num >= s.prev) {
+      ++s.len;
+    } else {
+      s.len = 1;
     }
-
-    if (!zero) {
-        std::cerr << "Error: invalid input" << std::endl;
-        return -1;
+    if (s.len > s.maxLen) {
+      s.maxLen = s.len;
     }
-
-    std::cout << maxLen << std::endl;
-    return 0;
+    if (s.count >= 2 && s.prev < s.prevPrev && s.prev < num) {
+      ++s.locMin;
+    }
+    s.prevPrev = s.prev;
+    s.prev = num;
+    ++s.count;
+  }
 }
 
 int main() {
-    return findMaxLength() == -1 ? 1 : 0;
+  alekseenko::Stats s;
+  int num = 0;
+  while (std::cin >> num && num != 0) {
+    alekseenko::update(s, num);
+  }
+  if (!std::cin) {
+    std::cerr << "Error: invalid input\n";
+    return 1;
+  }
+  std::cout << s.maxLen << "\n";
+  if (s.count == 0) {
+    std::cerr << "Error: cannot calculate local minimums\n";
+    return 2;
+  }
+  std::cout << s.locMin << "\n";
+  return 0;
 }
